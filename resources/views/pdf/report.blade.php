@@ -6,9 +6,9 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Helvetica','Arial',sans-serif;color:#1a1a2e;font-size:12px;line-height:1.5;background:#fff}
-.header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:30px;margin-bottom:25px}
-.header h1{font-size:22px;margin-bottom:4px}
-.header p{font-size:11px;opacity:.85}
+.header{background:#0f172a;color:#fff;padding:26px 30px;margin-bottom:24px;border-bottom:4px solid #10b981}
+.header h1{font-size:21px;margin-bottom:4px;letter-spacing:-0.3px}
+.header p{font-size:11px;color:#cbd5e1}
 .meta{display:flex;justify-content:space-between;margin-bottom:20px;padding:0 10px}
 .meta-item{text-align:center}
 .meta-label{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:1px}
@@ -16,12 +16,12 @@ body{font-family:'Helvetica','Arial',sans-serif;color:#1a1a2e;font-size:12px;lin
 .stats{width:100%;border-collapse:collapse;margin-bottom:25px}
 .stats td{padding:15px 20px;text-align:center;width:33.33%}
 .stat-card{border-radius:8px;padding:15px}
-.stat-balance{background:#eef2ff;border:1px solid #c7d2fe}
+.stat-balance{background:#f1f5f9;border:1px solid #cbd5e1}
 .stat-income{background:#ecfdf5;border:1px solid #a7f3d0}
 .stat-expense{background:#fef2f2;border:1px solid #fecaca}
-.stat-label{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px}
+.stat-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px}
 .stat-value{font-size:18px;font-weight:bold;margin-top:4px}
-.text-indigo{color:#4f46e5}
+.text-indigo{color:#0f172a}
 .text-emerald{color:#059669}
 .text-rose{color:#e11d48}
 .section-title{font-size:14px;font-weight:bold;color:#1a1a2e;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px solid #e5e7eb}
@@ -38,14 +38,14 @@ table.transactions tr:nth-child(even){background:#fafbfc}
 .category-table th{background:#f8fafc;padding:8px 10px;text-align:left;font-size:9px;text-transform:uppercase;color:#6b7280;border-bottom:2px solid #e5e7eb}
 .category-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9}
 .bar-bg{background:#e5e7eb;border-radius:4px;height:8px;width:100%}
-.bar-fill{background:linear-gradient(90deg,#4f46e5,#7c3aed);border-radius:4px;height:8px}
+.bar-fill{background:#10b981;border-radius:4px;height:8px}
 .footer{margin-top:30px;padding-top:15px;border-top:1px solid #e5e7eb;text-align:center;font-size:9px;color:#9ca3af}
 .page-break{page-break-after:always}
 </style>
 </head>
 <body>
 <div class="header">
-<h1>📊 Laporan Keuangan</h1>
+<h1>Laporan Keuangan</h1>
 <p>Periode: {{ $monthName }} | Dibuat untuk: {{ $userName }} | Tanggal cetak: {{ date('d/m/Y H:i') }}</p>
 </div>
 
@@ -58,7 +58,7 @@ table.transactions tr:nth-child(even){background:#fafbfc}
 </table>
 
 @if($categoryExpenses->count() > 0)
-<div class="section-title">📁 Pengeluaran per Kategori</div>
+<div class="section-title">Pengeluaran per Kategori</div>
 <table class="category-table">
 <thead><tr><th>Kategori</th><th>Jumlah Transaksi</th><th>Total</th><th style="width:30%">Proporsi</th></tr></thead>
 <tbody>
@@ -74,7 +74,7 @@ table.transactions tr:nth-child(even){background:#fafbfc}
 </table>
 @endif
 
-<div class="section-title">📋 Detail Transaksi</div>
+<div class="section-title">Detail Transaksi</div>
 <table class="transactions">
 <thead><tr><th>No</th><th>Tanggal</th><th>Deskripsi</th><th>Kategori</th><th>Tipe</th><th style="text-align:right">Jumlah</th></tr></thead>
 <tbody>

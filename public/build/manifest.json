@@ -1,0 +1,36 @@
+{
+  "node_modules/chart.js/dist/chart.js": {
+    "file": "assets/chart-CXLAvRhu.js",
+    "name": "chart",
+    "src": "node_modules/chart.js/dist/chart.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-CAi2OJFm.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/marked/lib/marked.esm.js": {
+    "file": "assets/marked.esm-Bx--z0lx.js",
+    "name": "marked.esm",
+    "src": "node_modules/marked/lib/marked.esm.js",
+    "isDynamicEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-D-NSJHG4.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/dashboard.js": {
+    "file": "assets/dashboard-BOY7V8Lg.js",
+    "name": "dashboard",
+    "src": "resources/js/dashboard.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/chart.js/dist/chart.js",
+      "node_modules/marked/lib/marked.esm.js",
+      "node_modules/dompurify/dist/purify.es.mjs"
+    ]
+  }
+}

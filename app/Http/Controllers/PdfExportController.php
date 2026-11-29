@@ -14,8 +14,15 @@ class PdfExportController extends Controller
         $userId = Auth::id();
         $userName = Auth::user()->name;
 
-        $month = $request->get('month', date('m'));
-        $year = $request->get('year', date('Y'));
+        $month = (int) $request->get('month', date('m'));
+        $year = (int) $request->get('year', date('Y'));
+
+        if ($month < 1 || $month > 12) {
+            $month = (int) date('m');
+        }
+        if ($year < 2000 || $year > 2100) {
+            $year = (int) date('Y');
+        }
 
         $transactions = Transaction::where('user_id', $userId)
             ->whereMonth('transaction_date', $month)
