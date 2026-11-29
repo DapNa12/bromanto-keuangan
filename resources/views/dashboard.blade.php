@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Dashboard manajemen keuangan pribadi Bromanto Keuangan untuk mencatat transaksi, rekening, kategori, anggaran, dan analisis finansial.">
 <title>Dashboard - Bromanto Keuangan</title>
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <script>if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');</script>
 @vite(['resources/css/app.css', 'resources/js/dashboard.js'])

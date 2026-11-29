@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Daftar akun gratis di Bromanto Keuangan untuk mulai mencatat dan menganalisis keuangan pribadimu.">
     <title>Daftar Akun - Bromanto Keuangan</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <script>if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');</script>
     @vite('resources/css/app.css')
     <link rel="preconnect" href="https://fonts.googleapis.com">
