@@ -89,4 +89,17 @@ class BudgetTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('category_id');
     }
+
+    public function test_rejects_excessively_long_budget_amount()
+    {
+        $response = $this->actingAs($this->user)->postJson('/budgets', [
+            'amount' => '2000000000000000000000000000000',
+            'period' => 'monthly',
+            'month' => 5,
+            'year' => 2026,
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('amount');
+    }
 }

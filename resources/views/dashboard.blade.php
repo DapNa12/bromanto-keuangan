@@ -7,7 +7,7 @@
 <title>Dashboard - Bromanto Keuangan</title>
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<script>if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');</script>
+<script>if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light');if(localStorage.getItem('hide_amounts')==='1')document.documentElement.classList.add('hide-amounts');</script>
 @vite(['resources/css/app.css', 'resources/js/dashboard.js'])
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,6 +69,10 @@ Rekening
 Kategori
 </a>
 <span class="text-sm font-medium text-gray-400 hidden sm:block">{{ Auth::user()->name }}</span>
+<button type="button" id="privacyToggleBtn" onclick="togglePrivacy()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition-colors" title="Sembunyikan / Tampilkan nominal" aria-label="Sembunyikan atau tampilkan nominal" aria-pressed="false">
+<svg class="privacy-eye-open h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+<svg class="privacy-eye-closed h-4 w-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+</button>
 <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition-colors" title="Ganti tema Terang / Gelap" aria-label="Ganti tema">
 <svg class="theme-sun h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
 <svg class="theme-moon h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -99,25 +103,25 @@ Kategori
 
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-<div class="glass-card rounded-2xl p-5 transition-colors">
-<div class="flex items-center gap-4">
-<div class="p-3 bg-slate-800 text-slate-200 rounded-xl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
-<div><p class="text-xs font-medium text-slate-400 mb-1">Total Saldo</p><p class="text-xl font-bold text-white">Rp {{ number_format($balance, 0, ',', '.') }}</p></div>
+<div class="glass-card rounded-2xl p-5 transition-colors overflow-hidden">
+<div class="flex items-center gap-4 min-w-0">
+<div class="p-3 bg-slate-800 text-slate-200 rounded-xl shrink-0"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
+<div class="min-w-0 flex-1"><p class="text-xs font-medium text-slate-400 mb-1">Total Saldo</p><p class="text-lg xl:text-xl font-bold text-white amount-wrap leading-snug"><span class="sensitive-val">Rp {{ number_format($balance, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••</span></p></div>
 </div></div>
-<div class="glass-card rounded-2xl p-5 transition-colors">
-<div class="flex items-center gap-4">
-<div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
-<div><p class="text-xs font-medium text-slate-400 mb-1">Total Pendapatan</p><p class="text-xl font-bold text-emerald-400">Rp {{ number_format($income, 0, ',', '.') }}</p></div>
+<div class="glass-card rounded-2xl p-5 transition-colors overflow-hidden">
+<div class="flex items-center gap-4 min-w-0">
+<div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl shrink-0"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+<div class="min-w-0 flex-1"><p class="text-xs font-medium text-slate-400 mb-1">Total Pendapatan</p><p class="text-lg xl:text-xl font-bold text-emerald-400 amount-wrap leading-snug"><span class="sensitive-val">Rp {{ number_format($income, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••</span></p></div>
 </div></div>
-<div class="glass-card rounded-2xl p-5 transition-colors">
-<div class="flex items-center gap-4">
-<div class="p-3 bg-rose-500/10 text-rose-400 rounded-xl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg></div>
-<div><p class="text-xs font-medium text-slate-400 mb-1">Total Pengeluaran</p><p class="text-xl font-bold text-rose-400">Rp {{ number_format($expense, 0, ',', '.') }}</p></div>
+<div class="glass-card rounded-2xl p-5 transition-colors overflow-hidden">
+<div class="flex items-center gap-4 min-w-0">
+<div class="p-3 bg-rose-500/10 text-rose-400 rounded-xl shrink-0"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg></div>
+<div class="min-w-0 flex-1"><p class="text-xs font-medium text-slate-400 mb-1">Total Pengeluaran</p><p class="text-lg xl:text-xl font-bold text-rose-400 amount-wrap leading-snug"><span class="sensitive-val">Rp {{ number_format($expense, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••</span></p></div>
 </div></div>
-<div class="glass-card rounded-2xl p-5 transition-colors">
-<div class="flex items-center gap-4">
-<div class="p-3 bg-sky-500/10 text-sky-400 rounded-xl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-<div><p class="text-xs font-medium text-slate-400 mb-1">Anggaran</p><p class="text-xl font-bold text-white">{{ $budgets->count() }} Aktif</p></div>
+<div class="glass-card rounded-2xl p-5 transition-colors overflow-hidden">
+<div class="flex items-center gap-4 min-w-0">
+<div class="p-3 bg-sky-500/10 text-sky-400 rounded-xl shrink-0"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+<div class="min-w-0 flex-1"><p class="text-xs font-medium text-slate-400 mb-1">Anggaran</p><p class="text-lg xl:text-xl font-bold text-white">{{ $budgets->count() }} Aktif</p></div>
 </div></div>
 </div>
 
@@ -161,7 +165,7 @@ Kategori
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-<div class="lg:col-span-2 space-y-8">
+<div class="lg:col-span-2 space-y-8 min-w-0">
 
 <!-- Chart -->
 <div class="glass-card rounded-2xl p-6">
@@ -191,12 +195,12 @@ PDF
 <div class="relative h-64"><canvas id="pieChart"></canvas></div>
 <div class="space-y-3 flex flex-col justify-center">
 @foreach($pieLabels as $i => $label)
-<div class="flex items-center justify-between text-sm">
-<div class="flex items-center gap-2">
-<span class="w-3 h-3 rounded-full" style="background: {{ ['#6366f1','#10b981','#f43f5e','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'][$i % 8] }}"></span>
-<span class="text-gray-400">{{ $label }}</span>
+<div class="flex items-center justify-between gap-3 text-sm min-w-0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-3 h-3 rounded-full shrink-0" style="background: {{ ['#6366f1','#10b981','#f43f5e','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'][$i % 8] }}"></span>
+<span class="text-gray-400 truncate">{{ $label }}</span>
 </div>
-<span class="font-semibold text-white">Rp {{ number_format($pieData[$i], 0, ',', '.') }}</span>
+<span class="font-semibold text-white text-right shrink-0 max-w-[55%] amount-wrap"><span class="sensitive-val">Rp {{ number_format($pieData[$i], 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••</span></span>
 </div>
 @endforeach
 </div>
@@ -224,14 +228,14 @@ $barColor = $pct > 100 ? 'bg-rose-500' : ($pct > 80 ? 'bg-amber-500' : 'bg-emera
 $textColor = $pct > 100 ? 'text-rose-400' : ($pct > 80 ? 'text-amber-400' : 'text-emerald-400');
 @endphp
 <div>
-<div class="flex justify-between items-center mb-1.5">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full" style="background: {{ $budget['category_color'] }}"></span>
-<span class="text-sm font-medium text-gray-300">{{ $budget['category_name'] }}</span>
+<div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 mb-1.5">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $budget['category_color'] }}"></span>
+<span class="text-sm font-medium text-gray-300 truncate">{{ $budget['category_name'] }}</span>
 </div>
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-2 flex-wrap justify-end min-w-0">
 <span class="text-xs {{ $textColor }} font-semibold">{{ $pct }}%</span>
-<span class="text-xs text-slate-400">Rp {{ number_format($budget['spent'], 0, ',', '.') }} / Rp {{ number_format($budget['amount'], 0, ',', '.') }}</span>
+<span class="text-xs text-slate-400 amount-wrap"><span class="sensitive-val">Rp {{ number_format($budget['spent'], 0, ',', '.') }} / Rp {{ number_format($budget['amount'], 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp •••••• / Rp ••••••</span></span>
 <button type="button" onclick="openBudgetModal({{ $budget['id'] }})" aria-label="Edit anggaran {{ $budget['category_name'] }}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition" title="Edit">✎</button>
 <button type="button" onclick="deleteBudget({{ $budget['id'] }})" aria-label="Hapus anggaran {{ $budget['category_name'] }}" class="p-1.5 text-rose-400 hover:text-rose-300 transition" title="Hapus">✕</button>
 </div>
@@ -291,18 +295,18 @@ $recSign = $rec->type === 'income' ? '+' : '-';
 $recColor = $rec->type === 'income' ? 'text-emerald-400' : 'text-rose-400';
 $recFreq = ['daily' => 'hari', 'weekly' => 'minggu', 'monthly' => 'bulan', 'yearly' => 'tahun'][$rec->frequency] ?? 'bulan';
 @endphp
-<div class="flex items-center justify-between p-3 bg-white/5 rounded-xl">
-<div class="flex items-center gap-3">
-<div class="p-2 rounded-lg {{ $rec->type === 'income' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400' }}">
+<div class="flex items-center justify-between gap-3 p-3 bg-white/5 rounded-xl">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<div class="p-2 rounded-lg shrink-0 {{ $rec->type === 'income' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400' }}">
 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
 </div>
-<div><p class="text-sm font-medium text-white">{{ $rec->title }}</p>
-<p class="text-xs text-slate-400">Setiap {{ $recFreq }} · {{ $rec->category ?: 'General' }}@if($rec->account) · {{ $rec->account->name }}@endif · {{ $rec->next_date->format('Y-m-d') }}</p></div>
+<div class="min-w-0"><p class="text-sm font-medium text-white truncate">{{ $rec->title }}</p>
+<p class="text-xs text-slate-400 truncate">Setiap {{ $recFreq }} · {{ $rec->category ?: 'General' }}@if($rec->account) · {{ $rec->account->name }}@endif · {{ $rec->next_date->format('Y-m-d') }}</p></div>
 </div>
-<div class="flex items-center gap-2">
-<span class="text-sm font-semibold {{ $recColor }}">{{ $recSign }} Rp {{ number_format($rec->amount, 0, ',', '.') }}</span>
-<button type="button" onclick="openRecurringModal({{ $rec->id }})" aria-label="Edit transaksi rutin {{ $rec->title }}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition" title="Edit">✎</button>
-<button type="button" onclick="deleteRecurring({{ $rec->id }})" aria-label="Hapus transaksi rutin {{ $rec->title }}" class="p-1.5 text-rose-400 hover:text-rose-300 transition" title="Hapus">✕</button>
+<div class="flex items-center gap-2 shrink-0 max-w-[50%]">
+<span class="text-sm font-semibold {{ $recColor }} amount-wrap text-right"><span class="sensitive-val">{{ $recSign }} Rp {{ number_format($rec->amount, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">{{ $recSign }} Rp ••••••</span></span>
+<button type="button" onclick="openRecurringModal({{ $rec->id }})" aria-label="Edit transaksi rutin {{ $rec->title }}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition shrink-0" title="Edit">✎</button>
+<button type="button" onclick="deleteRecurring({{ $rec->id }})" aria-label="Hapus transaksi rutin {{ $rec->title }}" class="p-1.5 text-rose-400 hover:text-rose-300 transition shrink-0" title="Hapus">✕</button>
 </div>
 </div>
 @endforeach
@@ -328,9 +332,9 @@ $recFreq = ['daily' => 'hari', 'weekly' => 'minggu', 'monthly' => 'bulan', 'year
 @forelse($transactions as $trx)
 <tr class="hover:bg-white/5 transition">
 <td class="py-4 px-2 text-sm text-gray-400 whitespace-nowrap">{{ \Carbon\Carbon::parse($trx->transaction_date)->format('d M Y') }}</td>
-<td class="py-4 px-2 text-sm font-medium text-white">{{ $trx->title }}</td>
-<td class="py-4 px-2 text-sm"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-400 border border-white/10">{{ $trx->category ?? 'General' }}</span></td>
-<td class="py-4 px-2 text-sm text-right whitespace-nowrap font-semibold {{ $trx->type == 'income' ? 'text-emerald-400' : 'text-rose-400' }}">{{ $trx->type == 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}</td>
+<td class="py-4 px-2 text-sm font-medium text-white max-w-[220px] amount-wrap">{{ $trx->title }}</td>
+<td class="py-4 px-2 text-sm"><span class="inline-block max-w-[160px] truncate align-middle px-2.5 py-1 rounded-full text-xs font-medium bg-white/5 text-gray-400 border border-white/10">{{ $trx->category ?? 'General' }}</span></td>
+<td class="py-4 px-2 text-sm text-right font-semibold max-w-[240px] amount-wrap {{ $trx->type == 'income' ? 'text-emerald-400' : 'text-rose-400' }}"><span class="sensitive-val">{{ $trx->type == 'income' ? '+' : '-' }} Rp {{ number_format($trx->amount, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">{{ $trx->type == 'income' ? '+' : '-' }} Rp ••••••</span></td>
 <td class="py-4 px-2 text-sm flex items-center justify-center gap-2">
 <button type="button" onclick='openEditModal({{ $trx->id }}, @js($trx->title), @js($trx->type), @js($trx->category), {{ $trx->amount }}, @js($trx->transaction_date), {{ $trx->account_id ?? "null" }})' aria-label="Edit transaksi {{ $trx->title }}" class="p-1.5 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition" title="Edit"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
 <form action="{{ route('transactions.destroy', $trx->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus transaksi ini?')">@csrf @method('DELETE')
@@ -353,7 +357,7 @@ $recFreq = ['daily' => 'hari', 'weekly' => 'minggu', 'monthly' => 'bulan', 'year
 </div>
 
 <!-- Sidebar -->
-<div class="lg:col-span-1 space-y-6">
+<div class="lg:col-span-1 space-y-6 min-w-0">
 
 <!-- Add Transaction -->
 <div class="glass-card rounded-2xl p-6">
@@ -378,13 +382,13 @@ Tambah Transaksi
 <select id="trx_account_id" name="account_id" class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white">
 <option value="" class="bg-gray-900">Tanpa rekening</option>
 @foreach($accounts as $acc)
-<option value="{{ $acc->id }}" class="bg-gray-900">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
+<option value="{{ $acc->id }}" class="account-balance-opt bg-gray-900" data-full="{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})" data-masked="{{ $acc->name }} (Rp ••••••)">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
 @endforeach
 </select></div>
 @endif
 <div><label for="trx_amount" class="block text-sm font-semibold text-gray-300 mb-1">Jumlah (Rp)</label>
 <div class="relative"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-slate-400 text-sm font-medium">Rp</span></div>
-<input id="trx_amount" type="text" inputmode="numeric" pattern="[0-9]*" name="amount" required class="glow-input w-full pl-10 pr-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white placeholder-slate-400" placeholder="0" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div></div>
+<input id="trx_amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" name="amount" required class="glow-input w-full pl-10 pr-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white placeholder-slate-400" placeholder="0" title="Maksimal 15 digit (Rp 999.999.999.999.999)" oninput="sanitizeAmountInput(this)"></div></div>
 <div><label for="trx_date" class="block text-sm font-semibold text-gray-300 mb-1">Tanggal</label>
 <input id="trx_date" type="date" name="transaction_date" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" value="{{ date('Y-m-d') }}"></div>
 <button type="submit" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition-colors text-sm">Simpan Transaksi</button>
@@ -404,18 +408,18 @@ Tambah
 @if($accounts->isNotEmpty())
 <div class="space-y-3">
 @foreach($accounts as $acc)
-<div class="flex items-center justify-between p-3 bg-white/5 rounded-xl">
-<div class="flex items-center gap-3">
-<div class="p-2 rounded-lg {{ $acc->type=='bank' ? 'bg-blue-500/15 text-blue-400' : ($acc->type=='e-wallet' ? 'bg-purple-500/15 text-purple-400' : 'bg-emerald-500/15 text-emerald-400') }}">
+<div class="flex items-center justify-between gap-3 p-3 bg-white/5 rounded-xl">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<div class="p-2 rounded-lg shrink-0 {{ $acc->type=='bank' ? 'bg-blue-500/15 text-blue-400' : ($acc->type=='e-wallet' ? 'bg-purple-500/15 text-purple-400' : 'bg-emerald-500/15 text-emerald-400') }}">
 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
 </div>
-<div><p class="text-sm font-medium text-white">{{ $acc->name }}</p>
+<div class="min-w-0"><p class="text-sm font-medium text-white truncate">{{ $acc->name }}</p>
 <p class="text-xs text-slate-400 capitalize">{{ $acc->type }}</p></div>
 </div>
-<div class="flex items-center gap-2">
-<span class="text-sm font-semibold {{ $acc->balance >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">Rp {{ number_format($acc->balance, 0, ',', '.') }}</span>
-<button type="button" onclick="openAccountModal({{ $acc->id }}, @js($acc->name), @js($acc->type), {{ $acc->balance }})" aria-label="Edit rekening {{ $acc->name }}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition" title="Edit">✎</button>
-<button type="button" onclick="deleteAccount({{ $acc->id }})" aria-label="Hapus rekening {{ $acc->name }}" class="p-1.5 text-rose-400 hover:text-rose-300 transition" title="Hapus">✕</button>
+<div class="flex items-center gap-1.5 shrink-0 max-w-[55%]">
+<span class="text-sm font-semibold amount-wrap text-right {{ $acc->balance >= 0 ? 'text-emerald-400' : 'text-rose-400' }}"><span class="sensitive-val">Rp {{ number_format($acc->balance, 0, ',', '.') }}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••</span></span>
+<button type="button" onclick="openAccountModal({{ $acc->id }}, @js($acc->name), @js($acc->type), {{ $acc->balance }})" aria-label="Edit rekening {{ $acc->name }}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition shrink-0" title="Edit">✎</button>
+<button type="button" onclick="deleteAccount({{ $acc->id }})" aria-label="Hapus rekening {{ $acc->name }}" class="p-1.5 text-rose-400 hover:text-rose-300 transition shrink-0" title="Hapus">✕</button>
 </div>
 </div>
 @endforeach
@@ -489,12 +493,12 @@ $catTypeLabel = ['income' => 'Pemasukan', 'expense' => 'Pengeluaran', 'both' => 
 <select name="account_id" id="edit_account_id" class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white">
 <option value="" class="bg-gray-900">Tanpa rekening</option>
 @foreach($accounts as $acc)
-<option value="{{ $acc->id }}" class="bg-gray-900">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
+<option value="{{ $acc->id }}" class="account-balance-opt bg-gray-900" data-full="{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})" data-masked="{{ $acc->name }} (Rp ••••••)">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
 @endforeach
 </select></div>
 @endif
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Jumlah (Rp)</label>
-<input type="text" inputmode="numeric" pattern="[0-9]*" name="amount" id="edit_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" name="amount" id="edit_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" title="Maksimal 15 digit (Rp 999.999.999.999.999)" oninput="sanitizeAmountInput(this)"></div>
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Tanggal</label>
 <input type="date" name="transaction_date" id="edit_date" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white"></div>
 </div>
@@ -518,7 +522,7 @@ $catTypeLabel = ['income' => 'Pemasukan', 'expense' => 'Pengeluaran', 'both' => 
 <option value="" class="bg-gray-900">Semua Kategori</option>
 </select></div>
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Batas Anggaran (Rp)</label>
-<input type="text" inputmode="numeric" pattern="[0-9]*" name="amount" id="budget_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" name="amount" id="budget_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" title="Maksimal 15 digit (Rp 999.999.999.999.999)" oninput="sanitizeAmountInput(this)"></div>
 <div class="grid grid-cols-2 gap-4">
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Periode</label>
 <select name="period" id="budget_period" class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" onchange="document.getElementById('budget_month_wrapper').classList.toggle('hidden',this.value!=='monthly')">
@@ -558,7 +562,7 @@ $catTypeLabel = ['income' => 'Pemasukan', 'expense' => 'Pengeluaran', 'both' => 
 <option value="e-wallet" class="bg-gray-900">E-Wallet</option>
 </select></div>
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Saldo Awal (Rp)</label>
-<input type="text" inputmode="numeric" pattern="[0-9]*" name="balance" id="account_balance" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" name="balance" id="account_balance" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" title="Maksimal 15 digit (Rp 999.999.999.999.999)" oninput="sanitizeAmountInput(this)"></div>
 </div>
 <div class="mt-6 flex justify-end gap-3">
 <button type="button" onclick="closeAccountModal()" class="px-4 py-2 bg-white/5 border border-white/10 text-gray-300 rounded-lg font-medium hover:bg-white/10 transition text-sm">Batal</button>
@@ -621,12 +625,12 @@ $catTypeLabel = ['income' => 'Pemasukan', 'expense' => 'Pengeluaran', 'both' => 
 <select name="account_id" id="recurring_account_id" class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white">
 <option value="" class="bg-gray-900">Tanpa rekening</option>
 @foreach($accounts as $acc)
-<option value="{{ $acc->id }}" class="bg-gray-900">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
+<option value="{{ $acc->id }}" class="account-balance-opt bg-gray-900" data-full="{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})" data-masked="{{ $acc->name }} (Rp ••••••)">{{ $acc->name }} (Rp {{ number_format($acc->balance, 0, ',', '.') }})</option>
 @endforeach
 </select></div>
 @endif
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Jumlah (Rp)</label>
-<input type="text" inputmode="numeric" pattern="[0-9]*" name="amount" id="recurring_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="15" name="amount" id="recurring_amount" required class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white" placeholder="0" title="Maksimal 15 digit (Rp 999.999.999.999.999)" oninput="sanitizeAmountInput(this)"></div>
 <div class="grid grid-cols-2 gap-4">
 <div><label class="block text-sm font-semibold text-gray-300 mb-1">Frekuensi</label>
 <select name="frequency" id="recurring_frequency" class="glow-input w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none transition text-sm text-white">
@@ -704,6 +708,7 @@ Backup CSV
 
 <script>
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sanitizeAmountInput(el){el.value=el.value.replace(/[^0-9]/g,'').slice(0,15);}
 function saveForm(url,method,body){
 return fetch(url,{method:method,headers:{'Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content,'Accept':'application/json'},body:JSON.stringify(body)})
 .then(async r=>{
@@ -946,18 +951,18 @@ let html='<div class="space-y-3">';
 data.recurring_transactions.forEach(r=>{
 const sign=r.type==='income'?'+':'-';
 const color=r.type==='income'?'text-emerald-400':'text-rose-400';
-html+=`<div class="flex items-center justify-between p-3 bg-white/5 rounded-xl">
-<div class="flex items-center gap-3">
-<div class="p-2 rounded-lg ${r.type==='income'?'bg-emerald-500/15 text-emerald-400':'bg-rose-500/15 text-rose-400'}">
+html+=`<div class="flex items-center justify-between gap-3 p-3 bg-white/5 rounded-xl">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<div class="p-2 rounded-lg shrink-0 ${r.type==='income'?'bg-emerald-500/15 text-emerald-400':'bg-rose-500/15 text-rose-400'}">
 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
 </div>
-<div><p class="text-sm font-medium text-white">${esc(r.title)}</p>
-<p class="text-xs text-slate-400">Setiap ${r.frequency==='daily'?'hari':r.frequency==='weekly'?'minggu':r.frequency==='monthly'?'bulan':'tahun'} · ${esc(r.category||'General')}${r.account?' · '+esc(r.account.name):''} · ${esc((r.next_date||'').slice(0,10))}</p></div>
+<div class="min-w-0"><p class="text-sm font-medium text-white truncate">${esc(r.title)}</p>
+<p class="text-xs text-slate-400 truncate">Setiap ${r.frequency==='daily'?'hari':r.frequency==='weekly'?'minggu':r.frequency==='monthly'?'bulan':'tahun'} · ${esc(r.category||'General')}${r.account?' · '+esc(r.account.name):''} · ${esc((r.next_date||'').slice(0,10))}</p></div>
 </div>
-<div class="flex items-center gap-2">
-<span class="text-sm font-semibold ${color}">${sign} Rp ${Number(r.amount).toLocaleString('id-ID')}</span>
-<button onclick="openRecurringModal(${r.id})" class="p-1 text-indigo-400 hover:text-indigo-300 transition" title="Edit">✎</button>
-<button onclick="deleteRecurring(${r.id})" class="p-1 text-rose-400 hover:text-rose-300 transition" title="Hapus">✕</button>
+<div class="flex items-center gap-2 shrink-0 max-w-[50%]">
+<span class="text-sm font-semibold ${color} amount-wrap text-right"><span class="sensitive-val">${sign} Rp ${Number(r.amount).toLocaleString('id-ID')}</span><span class="sensitive-mask" aria-hidden="true">${sign} Rp ••••••</span></span>
+<button type="button" onclick="openRecurringModal(${r.id})" aria-label="Edit transaksi rutin ${esc(r.title)}" class="p-1.5 text-emerald-400 hover:text-emerald-300 transition shrink-0" title="Edit">✎</button>
+<button type="button" onclick="deleteRecurring(${r.id})" aria-label="Hapus transaksi rutin ${esc(r.title)}" class="p-1.5 text-rose-400 hover:text-rose-300 transition shrink-0" title="Hapus">✕</button>
 </div>
 </div>`;
 });
@@ -970,7 +975,7 @@ list.innerHTML='<div class="text-center py-6 text-slate-400 text-sm">Belum ada t
 }
 
 // AI Advisor
-function fmtRp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function fmtRp(n,suffix=''){const v='Rp '+Number(n||0).toLocaleString('id-ID')+suffix;return `<span class="sensitive-val">${v}</span><span class="sensitive-mask" aria-hidden="true">Rp ••••••${suffix}</span>`;}
 function renderAiMetrics(m){
 const box=document.getElementById('aiMetrics');
 if(!m){box.classList.add('hidden');return;}
@@ -1019,11 +1024,11 @@ box.innerHTML=`
 </div>
 <div class="bg-white/5 border border-white/10 rounded-xl p-3">
 <p class="text-[11px] text-gray-400 mb-1">Burn Rate Harian</p>
-<p class="text-xs font-semibold text-white">${fmtRp(m.daily_burn_rate)}/hr</p>
+<p class="text-xs font-semibold text-white amount-wrap">${fmtRp(m.daily_burn_rate,'/hr')}</p>
 </div>
 <div class="bg-white/5 border border-white/10 rounded-xl p-3">
 <p class="text-[11px] text-gray-400 mb-1">Proyeksi Akhir Bln</p>
-<p class="text-xs font-semibold ${projColor}">${fmtRp(m.projected_end_balance)}</p>
+<p class="text-xs font-semibold amount-wrap ${projColor}">${fmtRp(m.projected_end_balance)}</p>
 </div>
 <div class="bg-white/5 border border-white/10 rounded-xl p-3">
 <p class="text-[11px] text-gray-400 mb-1">Status Anggaran</p>
@@ -1065,8 +1070,25 @@ document.getElementById('aiBtnText').textContent='Coba Lagi';
 });
 }
 
-// Theme toggle + live chart color sync
+// Theme & Privacy toggle + live chart sync
 let financeChartInstance = null;
+let pieChartInstance = null;
+function isPrivacyHidden(){return document.documentElement.classList.contains('hide-amounts');}
+function applyPrivacyToDynamicElements(){
+const hidden=isPrivacyHidden();
+const btn=document.getElementById('privacyToggleBtn');
+if(btn)btn.setAttribute('aria-pressed',hidden?'true':'false');
+document.querySelectorAll('.account-balance-opt').forEach(opt=>{
+opt.textContent=hidden?(opt.dataset.masked||opt.textContent):(opt.dataset.full||opt.textContent);
+});
+if(financeChartInstance)financeChartInstance.update('none');
+if(pieChartInstance)pieChartInstance.update('none');
+}
+function togglePrivacy(){
+const hidden=document.documentElement.classList.toggle('hide-amounts');
+localStorage.setItem('hide_amounts',hidden?'1':'0');
+applyPrivacyToDynamicElements();
+}
 function applyChartTheme(){
 if(!financeChartInstance)return;
 const isLight=document.documentElement.classList.contains('light');
@@ -1089,6 +1111,7 @@ applyChartTheme();
 
 // Initialize charts lazily (keeps initial mobile JS & TBT ultra-low)
 document.addEventListener('DOMContentLoaded',function(){
+applyPrivacyToDynamicElements();
 const flash=document.getElementById('flashSuccess');
 if(flash)setTimeout(()=>flash.remove(),4000);
 
@@ -1113,7 +1136,7 @@ eg.addColorStop(0,'rgba(244,63,94,0.28)');eg.addColorStop(1,'rgba(244,63,94,0)')
 financeChartInstance=new ChartClass(ctx,{type:'line',data:{labels:labels,datasets:[
 {label:'Pemasukan',data:incomeData,borderColor:'#10b981',backgroundColor:ig,borderWidth:2,pointBackgroundColor:isLightInit?'#ffffff':'#0b0f19',pointBorderColor:'#10b981',pointBorderWidth:2,pointRadius:4,pointHoverRadius:6,fill:true,tension:0.4},
 {label:'Pengeluaran',data:expenseData,borderColor:'#f43f5e',backgroundColor:eg,borderWidth:2,pointBackgroundColor:isLightInit?'#ffffff':'#0b0f19',pointBorderColor:'#f43f5e',pointBorderWidth:2,pointRadius:4,pointHoverRadius:6,fill:true,tension:0.4}
-]},options:{animation:anim,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,color:isLightInit?'#475569':'#9ca3af',font:{family:"'Inter',sans-serif",size:12}}},tooltip:{backgroundColor:'rgba(15,23,42,0.96)',titleColor:'#fff',bodyColor:'#d1d5db',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10,boxPadding:4,usePointStyle:true,callbacks:{label:function(c){let l=c.dataset.label||'';if(l)l+=': ';if(c.parsed.y!==null)l+=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(c.parsed.y);return l}}}},scales:{x:{grid:{display:false},ticks:{color:isLightInit?'#64748b':'#6b7280',font:{family:"'Inter',sans-serif",size:11}}},y:{grid:{borderDash:[4,4],color:isLightInit?'rgba(15,23,42,0.06)':'rgba(255,255,255,0.05)'},ticks:{color:isLightInit?'#64748b':'#6b7280',font:{family:"'Inter',sans-serif",size:11},callback:function(v){if(v>=1000000)return(v/1000000)+'M';if(v>=1000)return(v/1000)+'K';return v}}}},interaction:{mode:'index',intersect:false}}});
+]},options:{animation:anim,responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,color:isLightInit?'#475569':'#9ca3af',font:{family:"'Inter',sans-serif",size:12}}},tooltip:{backgroundColor:'rgba(15,23,42,0.96)',titleColor:'#fff',bodyColor:'#d1d5db',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10,boxPadding:4,usePointStyle:true,callbacks:{label:function(c){let l=c.dataset.label||'';if(l)l+=': ';if(isPrivacyHidden())return l+'Rp ••••••';if(c.parsed.y!==null)l+=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(c.parsed.y);return l}}}},scales:{x:{grid:{display:false},ticks:{color:isLightInit?'#64748b':'#6b7280',font:{family:"'Inter',sans-serif",size:11}}},y:{grid:{borderDash:[4,4],color:isLightInit?'rgba(15,23,42,0.06)':'rgba(255,255,255,0.05)'},ticks:{color:isLightInit?'#64748b':'#6b7280',font:{family:"'Inter',sans-serif",size:11},callback:function(v){if(isPrivacyHidden())return '•••';if(v>=1000000000000)return(v/1000000000000)+'T';if(v>=1000000000)return(v/1000000000)+'B';if(v>=1000000)return(v/1000000)+'M';if(v>=1000)return(v/1000)+'K';return v}}}},interaction:{mode:'index',intersect:false}}});
 }
 
 @if($pieData->isNotEmpty())
@@ -1121,7 +1144,7 @@ const pieCanvas=document.getElementById('pieChart');
 if(pieCanvas){
 const pieCtx=pieCanvas.getContext('2d');
 const pieColors=['#10b981','#3b82f6','#f43f5e','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'];
-new ChartClass(pieCtx,{type:'doughnut',data:{labels:@json($pieLabels),datasets:[{data:@json($pieData),backgroundColor:pieColors.slice(0,@json($pieLabels->count())),borderWidth:0}]},options:{animation:anim,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(15,23,42,0.96)',titleColor:'#fff',bodyColor:'#d1d5db',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10,callbacks:{label:function(c){return'Rp '+Number(c.parsed).toLocaleString('id-ID');}}}}}});
+pieChartInstance=new ChartClass(pieCtx,{type:'doughnut',data:{labels:@json($pieLabels),datasets:[{data:@json($pieData),backgroundColor:pieColors.slice(0,@json($pieLabels->count())),borderWidth:0}]},options:{animation:anim,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(15,23,42,0.96)',titleColor:'#fff',bodyColor:'#d1d5db',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,padding:10,callbacks:{label:function(c){if(isPrivacyHidden())return 'Rp ••••••';return'Rp '+Number(c.parsed).toLocaleString('id-ID');}}}}}});
 }
 @endif
 }

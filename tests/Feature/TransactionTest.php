@@ -192,4 +192,53 @@ class TransactionTest extends TestCase
             'title' => 'Serangan Kategori',
         ]);
     }
+
+    public function test_rejects_excessively_long_transaction_amount()
+    {
+        $response = $this->actingAs($this->user)->post('/transactions', [
+            'title' => 'Overflow Test',
+            'type' => 'income',
+            'amount' => '2000000000000000000000000000000',
+            'transaction_date' => '2026-05-20',
+        ]);
+
+        $response->assertSessionHasErrors('amount');
+        $this->assertDatabaseMissing('transactions', ['title' => 'Overflow Test']);
+    }
+
+    public function test_rejects_amount_above_15_digits_and_accepts_max_15_digits()
+    {
+        $over = $this->actingAs($this->user)->post('/transactions', [
+            'title' => 'Too Big',
+            'type' => 'income',
+            'amount' => '1000000000000000',
+            'transaction_date' => '2026-05-20',
+        ]);
+        $over->assertSessionHasErrors('amount');
+
+        $ok = $this->actingAs($this->user)->post('/transactions', [
+            'title' => 'Max Valid',
+            'type' => 'income',
+            'amount' => '999999999999999',
+            'transaction_date' => '2026-05-20',
+        ]);
+        $ok->assertRedirect();
+        $ok->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('transactions', [
+            'user_id' => $this->user->id,
+            'title' => 'Max Valid',
+            'amount' => 999999999999999,
+        ]);
+    }
+
+    public function test_dashboard_includes_privacy_hide_toggle_and_overflow_guards()
+    {
+        $response = $this->actingAs($this->user)->get('/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('id="privacyToggleBtn"', false);
+        $response->assertSee('sensitive-mask', false);
+        $response->assertSee('amount-wrap', false);
+        $response->assertSee('maxlength="15"', false);
+    }
 }

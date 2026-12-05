@@ -7,6 +7,21 @@
 html.light .theme-sun { display: none; }
 html.light .theme-moon { display: block; }
 
+/* Privacy / Hide nominal mode */
+.privacy-eye-closed { display: none; }
+html.hide-amounts .privacy-eye-open { display: none; }
+html.hide-amounts .privacy-eye-closed { display: block; }
+
+.sensitive-mask { display: none; }
+html.hide-amounts .sensitive-val { display: none; }
+html.hide-amounts .sensitive-mask { display: inline; letter-spacing: 0.04em; }
+
+/* Prevent long numbers from overflowing cards */
+.amount-wrap {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 /* Clean Light Fintech Theme (html.light) */
 html.light body {
     background-color: #f8fafc !important;

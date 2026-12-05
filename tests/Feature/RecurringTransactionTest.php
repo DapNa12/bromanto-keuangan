@@ -121,4 +121,19 @@ class RecurringTransactionTest extends TestCase
 
         $response->assertStatus(422);
     }
+
+    public function test_rejects_excessively_long_recurring_amount()
+    {
+        $response = $this->actingAs($this->user)->postJson('/recurring-transactions', [
+            'title' => 'Overflow Recurring',
+            'type' => 'expense',
+            'amount' => '2000000000000000000000000000000',
+            'frequency' => 'monthly',
+            'interval_value' => 1,
+            'next_date' => '2026-06-01',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('amount');
+    }
 }

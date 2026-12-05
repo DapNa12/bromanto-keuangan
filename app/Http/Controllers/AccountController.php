@@ -21,17 +21,21 @@ class AccountController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:cash,bank,e-wallet',
-            'balance' => 'required|numeric|min:0',
+            'balance' => 'required|integer|min:0|max:999999999999999',
+        ], [
+            'balance.integer' => 'Saldo harus berupa angka bulat.',
+            'balance.min' => 'Saldo tidak boleh negatif.',
+            'balance.max' => 'Saldo maksimal adalah Rp 999.999.999.999.999 (15 digit).',
         ]);
 
         $account = Account::create([
             'user_id' => Auth::id(),
-            'name' => $request->name,
-            'type' => $request->type,
-            'balance' => $request->balance,
+            'name' => $validated['name'],
+            'type' => $validated['type'],
+            'balance' => (int) $validated['balance'],
         ]);
 
         return response()->json(['success' => true, 'account' => $account]);
@@ -41,13 +45,21 @@ class AccountController extends Controller
     {
         $account = Account::where('user_id', Auth::id())->findOrFail($id);
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|in:cash,bank,e-wallet',
-            'balance' => 'required|numeric|min:0',
+            'balance' => 'required|integer|min:0|max:999999999999999',
+        ], [
+            'balance.integer' => 'Saldo harus berupa angka bulat.',
+            'balance.min' => 'Saldo tidak boleh negatif.',
+            'balance.max' => 'Saldo maksimal adalah Rp 999.999.999.999.999 (15 digit).',
         ]);
 
-        $account->update($request->only(['name', 'type', 'balance']));
+        $account->update([
+            'name' => $validated['name'],
+            'type' => $validated['type'],
+            'balance' => (int) $validated['balance'],
+        ]);
 
         return response()->json(['success' => true, 'account' => $account]);
     }

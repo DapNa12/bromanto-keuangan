@@ -258,19 +258,20 @@ class TransactionController extends Controller
     public function update(StoreTransactionRequest $request, $id)
     {
         $transaction = Transaction::where('user_id', Auth::id())->findOrFail($id);
+        $amount = (int) $request->input('amount');
         $oldType = $transaction->type;
         $oldAmount = $transaction->amount;
         $oldAccountId = $transaction->account_id;
         $categoryId = $this->resolveCategoryId($request);
 
-        DB::transaction(function () use ($request, $transaction, $categoryId, $oldType, $oldAmount, $oldAccountId) {
+        DB::transaction(function () use ($request, $transaction, $amount, $categoryId, $oldType, $oldAmount, $oldAccountId) {
             $transaction->update([
                 'account_id' => $request->account_id,
                 'category_id' => $categoryId,
                 'title' => $request->title,
                 'type' => $request->type,
                 'category' => $request->category,
-                'amount' => $request->amount,
+                'amount' => $amount,
                 'transaction_date' => $request->transaction_date,
             ]);
 
@@ -292,7 +293,7 @@ class TransactionController extends Controller
                     ->find($request->account_id);
                 if ($account) {
                     $sign = $request->type === 'income' ? 1 : -1;
-                    $account->increment('balance', $sign * $request->amount);
+                    $account->increment('balance', $sign * $amount);
                 }
             }
         });

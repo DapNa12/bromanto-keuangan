@@ -63,4 +63,16 @@ class AccountTest extends TestCase
         $response->assertOk();
         $this->assertDatabaseMissing('accounts', ['id' => $account->id]);
     }
+
+    public function test_rejects_excessively_long_account_balance()
+    {
+        $response = $this->actingAs($this->user)->postJson('/accounts', [
+            'name' => 'Test Overflow',
+            'type' => 'bank',
+            'balance' => '2000000000000000000000000000000',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('balance');
+    }
 }

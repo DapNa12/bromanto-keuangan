@@ -50,24 +50,28 @@ class BudgetController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'category_id' => [
                 'nullable',
                 Rule::exists('categories', 'id')->where('user_id', Auth::id()),
             ],
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|integer|min:0|max:999999999999999',
             'period' => 'required|in:monthly,yearly',
             'month' => 'nullable|integer|between:1,12',
             'year' => 'required|integer|min:2020',
+        ], [
+            'amount.integer' => 'Batas anggaran harus berupa angka bulat.',
+            'amount.min' => 'Batas anggaran tidak boleh negatif.',
+            'amount.max' => 'Batas anggaran maksimal Rp 999.999.999.999.999 (15 digit).',
         ]);
 
         $budget = Budget::create([
             'user_id' => Auth::id(),
-            'category_id' => $request->category_id,
-            'amount' => $request->amount,
-            'period' => $request->period,
-            'month' => $request->period === 'monthly' ? ($request->month ?? date('m')) : null,
-            'year' => $request->year,
+            'category_id' => $validated['category_id'] ?? null,
+            'amount' => (int) $validated['amount'],
+            'period' => $validated['period'],
+            'month' => $validated['period'] === 'monthly' ? ($validated['month'] ?? date('m')) : null,
+            'year' => $validated['year'],
         ]);
 
         return response()->json(['success' => true, 'budget' => $budget->load('category')]);
@@ -77,23 +81,27 @@ class BudgetController extends Controller
     {
         $budget = Budget::where('user_id', Auth::id())->findOrFail($id);
 
-        $request->validate([
+        $validated = $request->validate([
             'category_id' => [
                 'nullable',
                 Rule::exists('categories', 'id')->where('user_id', Auth::id()),
             ],
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|integer|min:0|max:999999999999999',
             'period' => 'required|in:monthly,yearly',
             'month' => 'nullable|integer|between:1,12',
             'year' => 'required|integer|min:2020',
+        ], [
+            'amount.integer' => 'Batas anggaran harus berupa angka bulat.',
+            'amount.min' => 'Batas anggaran tidak boleh negatif.',
+            'amount.max' => 'Batas anggaran maksimal Rp 999.999.999.999.999 (15 digit).',
         ]);
 
         $budget->update([
-            'category_id' => $request->category_id,
-            'amount' => $request->amount,
-            'period' => $request->period,
-            'month' => $request->period === 'monthly' ? ($request->month ?? date('m')) : null,
-            'year' => $request->year,
+            'category_id' => $validated['category_id'] ?? null,
+            'amount' => (int) $validated['amount'],
+            'period' => $validated['period'],
+            'month' => $validated['period'] === 'monthly' ? ($validated['month'] ?? date('m')) : null,
+            'year' => $validated['year'],
         ]);
 
         return response()->json(['success' => true, 'budget' => $budget->load('category')]);

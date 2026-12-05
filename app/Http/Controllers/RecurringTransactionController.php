@@ -29,11 +29,15 @@ class RecurringTransactionController extends Controller
             'title' => 'required|string|max:255',
             'type' => 'required|in:income,expense',
             'category' => 'nullable|string|max:255',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|integer|min:0|max:999999999999999',
             'frequency' => 'required|in:daily,weekly,monthly,yearly',
             'interval_value' => 'required|integer|min:1',
             'next_date' => 'required|date',
             'ends_at' => 'nullable|date|after:next_date',
+        ], [
+            'amount.integer' => 'Jumlah harus berupa angka bulat.',
+            'amount.min' => 'Jumlah tidak boleh negatif.',
+            'amount.max' => 'Jumlah maksimal adalah Rp 999.999.999.999.999 (15 digit).',
         ]);
 
         $recurring = RecurringTransaction::create(array_merge($validated, [
@@ -55,12 +59,16 @@ class RecurringTransactionController extends Controller
             'title' => 'required|string|max:255',
             'type' => 'required|in:income,expense',
             'category' => 'nullable|string|max:255',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|integer|min:0|max:999999999999999',
             'frequency' => 'required|in:daily,weekly,monthly,yearly',
             'interval_value' => 'required|integer|min:1',
             'next_date' => 'required|date',
             'ends_at' => 'nullable|date|after:next_date',
             'active' => 'boolean',
+        ], [
+            'amount.integer' => 'Jumlah harus berupa angka bulat.',
+            'amount.min' => 'Jumlah tidak boleh negatif.',
+            'amount.max' => 'Jumlah maksimal adalah Rp 999.999.999.999.999 (15 digit).',
         ]);
 
         $recurring->update($validated);

@@ -18,7 +18,7 @@ class StoreTransactionRequest extends FormRequest
             'title' => 'required|string|max:255',
             'type' => 'required|in:income,expense',
             'category' => 'nullable|string|max:255',
-            'amount' => 'required|integer|min:0',
+            'amount' => 'required|integer|min:0|max:999999999999999',
             'transaction_date' => 'required|date',
             'account_id' => [
                 'nullable',
@@ -41,6 +41,7 @@ class StoreTransactionRequest extends FormRequest
             'amount.required' => 'Jumlah wajib diisi.',
             'amount.integer' => 'Jumlah harus berupa angka bulat.',
             'amount.min' => 'Jumlah tidak boleh negatif.',
+            'amount.max' => 'Jumlah maksimal adalah Rp 999.999.999.999.999 (15 digit).',
             'transaction_date.required' => 'Tanggal transaksi wajib diisi.',
             'category_id.integer' => 'Kategori tidak valid.',
             'category_id.exists' => 'Kategori yang dipilih tidak valid.',
